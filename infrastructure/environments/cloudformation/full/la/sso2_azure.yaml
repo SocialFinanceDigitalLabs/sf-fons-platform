@@ -1,5 +1,5 @@
 AWSTemplateFormatVersion: 2010-09-09
-Description:  Connects Identity Pool to Azure
+Description:  Creates Azure IdP
 
 Parameters:
   SAMLMetadataURL:
@@ -18,9 +18,6 @@ Parameters:
   OrganisationName:
     Description: The name of the organisation or la (No Spaces)
     Type: String
-  CallbackUrl:
-    Description: The URL of the web application that will receive the auth code (https)
-    Type: String
 
 Resources:
   UserPoolIdentityProvider:
@@ -37,38 +34,8 @@ Resources:
         given_name: http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname
         locale: http://schemas.microsoft.com/ws/2008/06/identity/claims/groups
         name: http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name
-  UserPoolClient:
-    Type: AWS::Cognito::UserPoolClient
-    DependsOn: UserPoolIdentityProvider
-    Properties:
-      UserPoolId: !Ref UserPoolId
-      ClientName: !Sub "${ApplicationName}-${OrganisationName}-cognito-client-${EnvironmentName}"
-      CallbackURLs:
-        - !Ref CallbackUrl
-      AllowedOAuthFlows:
-        - "code"
-        - "implicit"
-      AllowedOAuthScopes:
-        - "openid"
-        - "email"
-        - "aws.cognito.signin.user.admin"
-        - "profile"
-      SupportedIdentityProviders:
-        - !Sub "${ApplicationName}-${OrganisationName}-AzureADProvider-${EnvironmentName}"
-      AllowedOAuthFlowsUserPoolClient: true
-      PreventUserExistenceErrors: ENABLED
-  CognitoIdentityPool:
-    Type: AWS::Cognito::IdentityPool
-    Properties:
-      IdentityPoolName: MyIdentityPool
-      CognitoIdentityProviders:
-        - ClientId: !Ref UserPoolClient
-          ProviderName: !Sub "cognito-idp.${AWS::Region}.amazonaws.com/${UserPoolId}"
-      AllowUnauthenticatedIdentities: false
-      OpenIdConnectProviderARNs:
-        - "arn:aws:oidc:${AWS::Region}:${AWS::AccountId}:${UserPoolId}"
 
 Outputs:
-  CongitoClientId:
-    Description: The Cognito Client ID
-    Value: !Ref UserPoolClient
+  UserPoolIdentityProvider:
+    Description: The User Pool IdP
+    Value: !Ref UserPoolIdentityProvider
